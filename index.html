@@ -478,6 +478,26 @@ body::before{
 .student-card .thumb, .student .thumb{ background:rgba(255,255,255,.92); border-color:rgba(255,255,255,.95); }
 .student-card .actions .btn, .btn-sm{ box-shadow:none; }
 
+/* ---------- زر رسالة الواتساب + ورقتها ---------- */
+.app-header{ position:relative; }
+.tpl-open{
+  position:absolute; inset-inline-end:16px; top:calc(16px + env(safe-area-inset-top));
+  width:42px; height:42px; border-radius:14px; display:grid; place-items:center;
+  background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.45); color:#fff;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+.tpl-open svg{ width:22px; height:22px; }
+.tpl-open:active{ transform:scale(.96); }
+.app-header .brand > div{ padding-inline-end:42px; }
+.tpl-tokens{ display:flex; flex-wrap:wrap; gap:8px; margin:-4px 0 16px; }
+.tpl-tokens .pill{
+  font-size:12px; padding:7px 10px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+  border:1px solid rgba(255,255,255,.95); background:rgba(255,255,255,.66); color:#0b2a6b;
+}
+.tpl-tokens .pill code{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; direction:ltr; opacity:.72; }
+.input.tpl-area{ min-height:112px; line-height:1.9; padding:12px 14px; resize:vertical; }
+.tpl-preview{ font-size:15px; line-height:1.8; margin:0 0 16px; }
+
 /* لو المتصفح مش بيدعم الـ blur، الزجاج يبقى شبه معتم والنص يفضل مقروء */
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
   .card, .student-card, .student, .empty, .msgbox, .sheet, .tabbar, .btn-quiet{
@@ -511,6 +531,12 @@ body::before{
 <body>
 
 <header class="app-header">
+  <button class="tpl-open" id="tplOpen" type="button" aria-label="تعديل رسالة واتساب" title="تعديل رسالة واتساب">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.4 8.4 0 0 1-8.6 8.4 9.4 9.4 0 0 1-3.3-.6L3.5 21l1.7-5.1A8.4 8.4 0 0 1 12.4 3.1 8.4 8.4 0 0 1 21 11.5z"></path>
+      <path d="M9.6 13.6l.4-2.2 4-4 1.8 1.8-4 4z"></path>
+    </svg>
+  </button>
   <div class="brand">
     <div class="app-logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -683,6 +709,38 @@ body::before{
   </button>
 </nav>
 
+<!-- ============ WhatsApp message template ============ -->
+<div class="overlay" id="tplOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="tplTitle">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 class="modal-title" id="tplTitle">رسالة واتساب</h2>
+    <p class="section-hint" style="margin-bottom:16px">اكتب الرسالة اللي بتتبعت لولي الأمر. الكلمات اللي بين قوسين بتتحول لوحدها لبيانات الطالب.</p>
+    <div class="field">
+      <label for="tplText">نص الرسالة</label>
+      <textarea class="input tpl-area" id="tplText" rows="4" maxlength="400" spellcheck="false"></textarea>
+    </div>
+    <div class="tpl-tokens" id="tplTokens" aria-label="إدراج كلمة">
+      <button type="button" class="pill" data-token="{name}">الاسم <code>{name}</code></button>
+      <button type="button" class="pill" data-token="{type}">طالب/طالبة <code>{type}</code></button>
+      <button type="button" class="pill" data-token="{class}">الصف <code>{class}</code></button>
+      <button type="button" class="pill" data-token="{date}">التاريخ <code>{date}</code></button>
+      <button type="button" class="pill" data-token="{time}">وقت الحضور <code>{time}</code></button>
+      <button type="button" class="pill" data-token="{school}">المدرسة <code>{school}</code></button>
+    </div>
+    <div class="field">
+      <label for="tplSchool">اسم المدرسة (اختياري)</label>
+      <input class="input" id="tplSchool" type="text" maxlength="60" placeholder="مثال: مدرسة النور الثانوية">
+    </div>
+    <div class="field">
+      <label>معاينة الرسالة</label>
+      <div class="msgbox tpl-preview" id="tplPreview"></div>
+    </div>
+    <button class="btn" id="tplSave" type="button">حفظ الرسالة</button>
+    <button class="btn btn-quiet" id="tplReset" type="button" style="margin-top:10px">إرجاع الرسالة الأصلية</button>
+    <button class="btn btn-quiet" id="tplClose" type="button" style="margin-top:10px">إغلاق</button>
+  </div>
+</div>
+
 <!-- ============ confirmation sheet ============ -->
 <div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ovTitle">
   <div class="sheet" id="sheet">
@@ -777,11 +835,13 @@ body::before{
      ========================================================= */
   var STORAGE_KEY = 'hdr_attendance_v1';
   var DB_VERSION = 1;
+  /* نص الرسالة الافتراضي — نفس اللي التطبيق بيبعته من الأول */
+  var DEFAULT_TPL = 'تم تسجيل {type} {name} الساعة {time} يوم {date}.';
   var storageOK = true;
   var db;
 
   function blankDB() {
-    return { version: DB_VERSION, students: [], attendance: {}, createdAt: Date.now() };
+    return { version: DB_VERSION, students: [], attendance: {}, tpl: '', school: '', createdAt: Date.now() };
   }
 
   function loadDB() {
@@ -807,6 +867,8 @@ body::before{
       }) : [];
       out.attendance = (parsed.attendance && typeof parsed.attendance === 'object' && !Array.isArray(parsed.attendance))
         ? parsed.attendance : {};
+      out.tpl = (typeof parsed.tpl === 'string') ? parsed.tpl : '';
+      out.school = (typeof parsed.school === 'string') ? parsed.school : '';
       return out;
     } catch (e) {
       try {
@@ -937,10 +999,35 @@ body::before{
     return genderOf(student) === 'f' ? 'طالبة' : 'طالب';
   }
 
-  function buildMessage(student, ts) {
+  /* --- قالب الرسالة: {name} {type} {class} {date} {time} {school} --- */
+  function tplValue(student, ts, key, schoolOverride) {
     var d = new Date(ts);
-    return 'تم تسجيل ' + genderWord(student) + ' ' + student.name +
-      ' الساعة ' + fmtTime(d) + ' يوم ' + fmtDate(d) + '.';
+    if (key === 'name') return (student && student.name) ? student.name : '';
+    if (key === 'type') return genderWord(student);
+    if (key === 'class') return (student && student.grade) ? student.grade : '';
+    if (key === 'date') return fmtDate(d);
+    if (key === 'time') return fmtTime(d);
+    if (key === 'school') {
+      if (typeof schoolOverride === 'string') return schoolOverride.trim();
+      return (db && db.school) ? String(db.school).trim() : '';
+    }
+    return '';
+  }
+
+  function renderTemplate(tpl, student, ts, schoolOverride) {
+    var out = (tpl == null || String(tpl).trim() === '') ? DEFAULT_TPL : String(tpl);
+    out = out.replace(/\{(name|type|class|date|time|school)\}/gi, function (m, k) {
+      return tplValue(student, ts, k.toLowerCase(), schoolOverride);
+    });
+    return out.replace(/[ \t]{2,}/g, ' ').replace(/\s+([.,!؟،:])/g, '$1').replace(/[ \t]+$/gm, '').trim();
+  }
+
+  function currentTemplate() {
+    return (db && typeof db.tpl === 'string' && db.tpl.trim()) ? db.tpl : DEFAULT_TPL;
+  }
+
+  function buildMessage(student, ts) {
+    return renderTemplate(currentTemplate(), student, ts);
   }
 
   function waLink(student, ts) {
@@ -1874,6 +1961,73 @@ body::before{
   window.addEventListener('hashchange', handleHash);
 
   /* =========================================================
+     ورقة رسالة الواتساب
+     ========================================================= */
+  function tplSample() {
+    if (db && db.students && db.students.length) return db.students[0];
+    return { name: 'أحمد محمود علي', grade: 'الأول الثانوي', gender: 'm' };
+  }
+
+  function updateTplPreview() {
+    var box = $('#tplPreview');
+    if (!box) return;
+    box.textContent = renderTemplate($('#tplText').value, tplSample(), Date.now(), $('#tplSchool').value);
+  }
+
+  function openTpl() {
+    $('#tplText').value = currentTemplate();
+    $('#tplSchool').value = (db && db.school) ? db.school : '';
+    updateTplPreview();
+    $('#tplOverlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeTpl() {
+    $('#tplOverlay').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function insertToken(tok) {
+    var ta = $('#tplText');
+    var start = (typeof ta.selectionStart === 'number') ? ta.selectionStart : ta.value.length;
+    var end = (typeof ta.selectionEnd === 'number') ? ta.selectionEnd : ta.value.length;
+    ta.value = ta.value.slice(0, start) + tok + ta.value.slice(end);
+    var pos = start + tok.length;
+    ta.focus();
+    try { ta.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+    updateTplPreview();
+  }
+
+  $('#tplOpen').addEventListener('click', openTpl);
+  $('#tplClose').addEventListener('click', closeTpl);
+  $('#tplText').addEventListener('input', updateTplPreview);
+  $('#tplSchool').addEventListener('input', updateTplPreview);
+  $('#tplTokens').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-token]');
+    if (b) insertToken(b.getAttribute('data-token'));
+  });
+  $('#tplSave').addEventListener('click', function () {
+    var t = $('#tplText').value.trim();
+    if (!t) { toast('اكتب نص الرسالة الأول'); $('#tplText').focus(); return; }
+    db.tpl = t;
+    db.school = $('#tplSchool').value.trim();
+    save();
+    closeTpl();
+    toast('تم حفظ رسالة الواتساب');
+    // لو ورقة التأكيد مفتوحة، حدّث الرسالة اللي عليها
+    if (pending) {
+      var m = buildMessage(pending.student, pending.ts);
+      $('#ovMsg').textContent = m;
+      var l = waLink(pending.student, pending.ts);
+      if (l) $('#ovWa').href = l;
+    }
+  });
+  $('#tplReset').addEventListener('click', function () {
+    $('#tplText').value = DEFAULT_TPL;
+    updateTplPreview();
+  });
+
+  /* =========================================================
      الرسم الكامل + التشغيل
      ========================================================= */
   function renderAll() {
@@ -1919,6 +2073,10 @@ body::before{
     key: STORAGE_KEY,
     normalizePhone: normalizePhone,
     buildMessage: buildMessage,
+    renderTemplate: renderTemplate,
+    currentTemplate: currentTemplate,
+    DEFAULT_TPL: DEFAULT_TPL,
+    setTemplate: function (tpl, school) { db.tpl = String(tpl || ''); db.school = String(school || ''); save(); },
     waLink: waLink,
     qrPayload: qrPayload,
     makeQRImage: makeQRImage,
