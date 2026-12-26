@@ -527,7 +527,7 @@ body::before{
   .qr-card .ptoken{font-size:6pt; color:#aaa; direction:ltr; letter-spacing:.4px; line-height:1.2; margin-top:.5mm}
 }
 </style>
-<link rel="stylesheet" href="edutrack-purple.css?v=3">
+<link rel="stylesheet" href="edutrack-purple.css?v=4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -768,9 +768,22 @@ body::before{
     <div><b>EduTrack</b><span>نظام الحضور والغياب</span></div>
   </div>
   <nav class="dash-side-nav">
-    <button type="button" class="side-link active" data-side="students">الطلبة</button>
-    <button type="button" class="side-link" data-side="scan">سكان</button>
-    <button type="button" class="side-link" data-side="log">السجل</button>
+    <button type="button" class="side-link active" data-side="dash">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"></rect><rect x="14" y="3" width="7" height="7" rx="1.6"></rect><rect x="3" y="14" width="7" height="7" rx="1.6"></rect><rect x="14" y="14" width="7" height="7" rx="1.6"></rect></svg>
+      <span>لوحة التحكم</span>
+    </button>
+    <button type="button" class="side-link" data-side="students">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"></path><circle cx="9" cy="7" r="3.4"></circle><path d="M22 20v-1.5a4 4 0 0 0-3-3.85"></path><path d="M16.5 3.8a3.4 3.4 0 0 1 0 6.4"></path></svg>
+      <span>الطلبة</span>
+    </button>
+    <button type="button" class="side-link" data-side="scan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M20 16v2a2 2 0 0 1-2 2h-2"></path><path d="M8 20H6a2 2 0 0 1-2-2v-2"></path><path d="M4 12h16"></path></svg>
+      <span>سكان</span>
+    </button>
+    <button type="button" class="side-link" data-side="log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12"></path><path d="M8 12h12"></path><path d="M8 18h12"></path><path d="M3.5 6h.01"></path><path d="M3.5 12h.01"></path><path d="M3.5 18h.01"></path></svg>
+      <span>السجل</span>
+    </button>
   </nav>
 </aside>
 
@@ -1970,6 +1983,7 @@ body::before{
      التبويبات
      ========================================================= */
   function setTab(name) {
+    document.body.classList.add('tabs-view');
     currentTab = name;
     $$('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + name); });
     $$('.tabbar button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === name); });
@@ -2154,11 +2168,21 @@ body::before{
     }).join('');
   }
 
+  function showDash() {
+    document.body.classList.remove('tabs-view');
+    $$('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+    $$('.side-link').forEach(function (x) {
+      x.classList.toggle('active', x.getAttribute('data-side') === 'dash');
+    });
+  }
+
   $$('.side-link').forEach(function (b) {
     b.addEventListener('click', function () {
+      var t = b.getAttribute('data-side');
       $$('.side-link').forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
-      setTab(b.getAttribute('data-side'));
+      if (t === 'dash') showDash();
+      else setTab(t);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
@@ -2194,6 +2218,9 @@ body::before{
     else handleHash();
 
     if (!parsed && window.location.hash) clearHash();
+
+    if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) showDash();
+    else document.body.classList.add('tabs-view');
   }
 
   if (document.readyState === 'loading') {
