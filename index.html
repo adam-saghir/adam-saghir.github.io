@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#160d27">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232563eb'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='5' width='5' height='5' rx='1'/%3E%3Crect x='14' y='5' width='5' height='5' rx='1'/%3E%3Crect x='5' y='14' width='5' height='5' rx='1'/%3E%3Crect x='14' y='14' width='3' height='3' rx='.6'/%3E%3Crect x='19' y='14' width='2' height='2' rx='.5'/%3E%3Crect x='14' y='19' width='2' height='2' rx='.5'/%3E%3Crect x='18' y='18' width='3' height='3' rx='.6'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="description" content="تسجيل حضور الطلبة بالـ QR وإشعار أولياء الأمور على واتساب">
 <title>حضور بالـ QR</title>
@@ -528,6 +528,11 @@ body::before{
 }
 </style>
 <link rel="stylesheet" href="edutrack-purple.css?v=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EduTrack">
 </head>
 <body>
 
@@ -2087,6 +2092,13 @@ body::before{
     tokenFromText: tokenFromText
   };
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* offline support is optional */ });
+  });
+}
 </script>
 </body>
 </html>
