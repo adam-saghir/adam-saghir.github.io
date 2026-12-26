@@ -2739,9 +2739,9 @@ body::before{
     if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) showDash();
     else document.body.classList.add('tabs-view');
 
-    /* أول تشغيل (مفيش رقم سري): التطبيق مفتوح للمستر عشان يظبط كل حاجة.
-       بعد ما يتحدد رقم سري، الافتراضي وضع المساعد. */
-    setTeacher(!db.lock);
+    /* الافتراضي دايمًا وضع المساعد. المستر بيدخل من تاب الأرشيف:
+       أول مرة بيعمل رقم سري، وبعد كده بيدخله. */
+    setTeacher(false);
   }
 
   if (document.readyState === 'loading') {
