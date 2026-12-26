@@ -527,7 +527,7 @@ body::before{
   .qr-card .ptoken{font-size:6pt; color:#aaa; direction:ltr; letter-spacing:.4px; line-height:1.2; margin-top:.5mm}
 }
 </style>
-<link rel="stylesheet" href="edutrack-purple.css?v=2">
+<link rel="stylesheet" href="edutrack-purple.css?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -564,6 +564,68 @@ body::before{
   </div>
 </header>
 <main>
+
+<section id="panel-dash" class="dash-panel" aria-label="لوحة التحكم">
+
+  <div class="dash-hero">
+    <div class="dash-hero-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 8.5 12 4l10 4.5-10 4.5L2 8.5z"></path>
+        <path d="M6 10.8V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.2"></path>
+        <path d="M22 8.5v6"></path>
+      </svg>
+    </div>
+    <div class="dash-hero-text">
+      <h2>مرحبًا بك في نظام الحضور والغياب</h2>
+      <p>إدارة ذكية .. لمدرسة أكثر تنظيمًا</p>
+    </div>
+  </div>
+
+  <div class="dash-stats">
+    <div class="d-card d-stat">
+      <span class="d-ico purple" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"></path><circle cx="9" cy="7" r="3.4"></circle><path d="M22 20v-1.5a4 4 0 0 0-3-3.85"></path><path d="M16.5 3.8a3.4 3.4 0 0 1 0 6.4"></path></svg>
+      </span>
+      <div><b id="dTotal">0</b><span>إجمالي الطلاب</span></div>
+    </div>
+    <div class="d-card d-stat">
+      <span class="d-ico green" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"></path></svg>
+      </span>
+      <div><b id="dPresent">0</b><span>حاضر اليوم</span></div>
+    </div>
+    <div class="d-card d-stat">
+      <span class="d-ico red" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+      </span>
+      <div><b id="dAbsent">0</b><span>غائب اليوم</span></div>
+    </div>
+    <div class="d-card d-stat">
+      <span class="d-ico amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9"></path><path d="M12 12l4.5-3.5"></path><path d="M21 12h-3"></path></svg>
+      </span>
+      <div><b id="dRate">0%</b><span>نسبة الحضور</span></div>
+    </div>
+  </div>
+
+  <div class="dash-row">
+    <div class="d-card d-chart">
+      <h3>إحصائيات الحضور</h3>
+      <div class="d-donut-wrap">
+        <div class="d-ring" id="dRing"><b id="dRingLabel">0%</b><span>معدل الحضور</span></div>
+        <ul class="d-legend">
+          <li><i class="green"></i><span>حاضر</span><b id="dLegendPresent">0</b></li>
+          <li><i class="red"></i><span>غائب</span><b id="dLegendAbsent">0</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="d-card d-activity-card">
+      <h3>أحدث الأنشطة</h3>
+      <div id="dActivity"></div>
+    </div>
+  </div>
+
+</section>
 
   <!-- ===================== الطلبة ===================== -->
   <section id="panel-students" class="tab-panel active" aria-labelledby="tabbtn-students">
@@ -698,6 +760,20 @@ body::before{
   </section>
 
 </main>
+<aside class="dash-side" aria-label="تنقل سريع">
+  <div class="dash-side-brand">
+    <span class="dash-side-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5L2 8.5z"></path><path d="M6 10.8V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.2"></path></svg>
+    </span>
+    <div><b>EduTrack</b><span>نظام الحضور والغياب</span></div>
+  </div>
+  <nav class="dash-side-nav">
+    <button type="button" class="side-link active" data-side="students">الطلبة</button>
+    <button type="button" class="side-link" data-side="scan">سكان</button>
+    <button type="button" class="side-link" data-side="log">السجل</button>
+  </nav>
+</aside>
+
 
 <nav class="tabbar" role="tablist">
   <button id="tabbtn-students" class="active" data-tab="students" role="tab">
@@ -2036,11 +2112,63 @@ body::before{
   /* =========================================================
      الرسم الكامل + التشغيل
      ========================================================= */
+
+  /* =========================================================
+     لوحة التحكم (شاشات كبيرة)
+     ========================================================= */
+  function renderDash() {
+    if (!$('#panel-dash')) return;
+    var total = db.students.length;
+    var rec = today();
+    var present = 0;
+    var rows = [];
+    Object.keys(rec).forEach(function (id) {
+      var r = rec[id];
+      if (!r || !r.ts) return;
+      var st = null;
+      for (var i = 0; i < db.students.length; i++) { if (db.students[i].id === id) { st = db.students[i]; break; } }
+      if (!st) return;
+      present++;
+      rows.push({ name: st.name, grade: st.grade || '', ts: r.ts });
+    });
+    var absent = Math.max(0, total - present);
+    var rate = total ? Math.round((present / total) * 100) : 0;
+    $('#dTotal').textContent = total;
+    $('#dPresent').textContent = present;
+    $('#dAbsent').textContent = absent;
+    $('#dRate').textContent = rate + '%';
+    $('#dRingLabel').textContent = rate + '%';
+    $('#dLegendPresent').textContent = present;
+    $('#dLegendAbsent').textContent = absent;
+    $('#dRing').style.background = 'conic-gradient(#22c55e 0% ' + rate + '%, rgba(168,85,247,.30) ' + rate + '% 100%)';
+    var list = $('#dActivity');
+    rows.sort(function (a, b) { return b.ts - a.ts; });
+    if (!rows.length) {
+      list.innerHTML = '<div class="d-empty">مفيش تسجيل حضور النهارده لسه</div>';
+      return;
+    }
+    list.innerHTML = rows.slice(0, 5).map(function (r) {
+      return '<div class="d-act"><span class="d-act-dot"></span>' +
+        '<div class="d-act-body"><b>' + esc(r.name) + '</b><span>' + esc(r.grade) + '</span></div>' +
+        '<time>' + esc(fmtTime(new Date(r.ts))) + '</time></div>';
+    }).join('');
+  }
+
+  $$('.side-link').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('.side-link').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      setTab(b.getAttribute('data-side'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
   function renderAll() {
     renderStats();
     if (currentTab === 'students') renderStudents();
     if (currentTab === 'log') renderLog();
     if (currentTab === 'scan') renderManual();
+    renderDash();
   }
 
   function boot() {
@@ -2059,6 +2187,7 @@ body::before{
     renderStudents();
     renderManual();
     renderLog();
+    renderDash();
 
     var parsed = readHash();
     if (parsed && parsed.tab) setTab(parsed.tab);
