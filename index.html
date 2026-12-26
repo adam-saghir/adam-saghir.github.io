@@ -527,7 +527,7 @@ body::before{
   .qr-card .ptoken{font-size:6pt; color:#aaa; direction:ltr; letter-spacing:.4px; line-height:1.2; margin-top:.5mm}
 }
 </style>
-<link rel="stylesheet" href="edutrack-purple.css?v=4">
+<link rel="stylesheet" href="edutrack-purple.css?v=5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -537,7 +537,7 @@ body::before{
 <body>
 
 <header class="app-header">
-  <button class="tpl-open" id="tplOpen" type="button" aria-label="تعديل رسالة واتساب" title="تعديل رسالة واتساب">
+  <button class="tpl-open teacher-only" id="tplOpen" type="button" aria-label="تعديل رسالة واتساب" title="تعديل رسالة واتساب">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 11.5a8.4 8.4 0 0 1-8.6 8.4 9.4 9.4 0 0 1-3.3-.6L3.5 21l1.7-5.1A8.4 8.4 0 0 1 12.4 3.1 8.4 8.4 0 0 1 21 11.5z"></path>
       <path d="M9.6 13.6l.4-2.2 4-4 1.8 1.8-4 4z"></path>
@@ -557,6 +557,7 @@ body::before{
       <div class="sub">امسح الكود، سجّل الحضور، وابعت لولي الأمر</div>
     </div>
   </div>
+  <button class="mode-chip" id="modeChip" type="button">وضع المساعد</button>
   <div class="header-stats">
     <div class="stat"><b id="statStudents">0</b><span>طالب</span></div>
     <div class="stat"><b id="statPresent">0</b><span>حاضر اليوم</span></div>
@@ -630,7 +631,7 @@ body::before{
   <!-- ===================== الطلبة ===================== -->
   <section id="panel-students" class="tab-panel active" aria-labelledby="tabbtn-students">
 
-    <div class="card" id="addCard">
+    <div class="card teacher-only" id="addCard">
       <div class="card-title">
         <h2 id="formTitle">إضافة طالب</h2>
         <button class="btn btn-sm btn-quiet" id="cancelEdit" hidden>إلغاء التعديل</button>
@@ -759,6 +760,84 @@ body::before{
     </div>
   </section>
 
+  <!-- ===================== الأرشيف ===================== -->
+  <section id="panel-archive" class="tab-panel" aria-labelledby="tabbtn-archive">
+
+    <div class="card" id="archSetup" hidden>
+      <div class="card-title"><h2>الأرشيف مقفول برقم سري</h2></div>
+      <p class="section-hint">حدد رقم سري من 4 أرقام على الأقل. الرقم ده قفل للواجهة على الجهاز، مش تشفير للملفات.</p>
+      <div class="field">
+        <label for="archNewPin">الرقم السري</label>
+        <input class="input ltr" id="archNewPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+      </div>
+      <div class="field">
+        <label for="archNewPin2">تأكيد الرقم السري</label>
+        <input class="input ltr" id="archNewPin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+      </div>
+      <div class="err" id="archSetupErr" hidden></div>
+      <button class="btn" id="archSetPinBtn" type="button">حفظ الرقم السري</button>
+    </div>
+
+    <div class="card" id="archLock" hidden>
+      <div class="arch-lock-head">
+        <span class="arch-lock-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path></svg>
+        </span>
+        <h2>دخول المستر</h2>
+        <p>الرقم السري بيفتح الأرشيف والسجل الكامل والتصدير والطباعة والتعديل.</p>
+      </div>
+      <div class="field">
+        <label for="archPin">الرقم السري</label>
+        <input class="input ltr" id="archPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      </div>
+      <div class="err" id="archLockErr" hidden></div>
+      <button class="btn" id="archUnlockBtn" type="button">دخول</button>
+      <button class="btn btn-quiet" id="archForgotBtn" type="button" style="margin-top:10px">نسيت الرقم السري؟</button>
+      <div class="msgbox" id="archForgotBox" hidden style="margin-top:12px">
+        <p><b>مفيش استرجاع للرقم السري.</b></p>
+        <p>لو نسيته، الطريقة الوحيدة هي إعادة تعيين القفل بمسح الأرشيف كله من على الجهاز. بيانات الطلبة مش بتتمسح، لكن سجلات الحضور القديمة بتتمسح نهائي.</p>
+        <button class="btn btn-danger" id="archResetBtn" type="button" style="margin-top:10px">مسح الأرشيف وإعادة التعيين</button>
+      </div>
+    </div>
+
+    <div id="archMain" hidden>
+      <div class="card">
+        <div class="card-title">
+          <h2>أرشيف الحضور</h2>
+          <span class="count" id="archCount">0</span>
+        </div>
+        <div class="arch-toolbar">
+          <button class="btn" id="archCsvBtn" type="button">تصدير CSV</button>
+          <button class="btn btn-quiet" id="archPrintBtn" type="button">طباعة</button>
+          <button class="btn btn-quiet" id="archLockNowBtn" type="button">خروج من وضع المستر</button>
+        </div>
+        <div id="archList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h2>إعدادات الأرشيف</h2></div>
+        <div class="field">
+          <label for="archTtl">مدة ظهور التسجيل في الشاشة الحية (دقايق)</label>
+          <input class="input ltr" id="archTtl" type="number" min="1" max="1440" step="1" inputmode="numeric">
+          <p class="section-hint">بعد المدة دي التسجيل يختفي من شاشة الحضور والسجل الحي، لكن يفضل محفوظ هنا.</p>
+        </div>
+        <button class="btn btn-quiet" id="archTtlSave" type="button">حفظ المدة</button>
+
+        <div class="arch-sep"></div>
+        <div class="field">
+          <label for="archOldPin">الرقم السري الحالي</label>
+          <input class="input ltr" id="archOldPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+        </div>
+        <div class="field">
+          <label for="archChgPin">الرقم السري الجديد</label>
+          <input class="input ltr" id="archChgPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+        </div>
+        <div class="err" id="archChgErr" hidden></div>
+        <button class="btn btn-quiet" id="archChgBtn" type="button">تغيير الرقم السري</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 <aside class="dash-side" aria-label="تنقل سريع">
   <div class="dash-side-brand">
@@ -783,6 +862,9 @@ body::before{
     <button type="button" class="side-link" data-side="log">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12"></path><path d="M8 12h12"></path><path d="M8 18h12"></path><path d="M3.5 6h.01"></path><path d="M3.5 12h.01"></path><path d="M3.5 18h.01"></path></svg>
       <span>السجل</span>
+    <button type="button" class="side-link" data-side="archive">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path></svg>
+      <span>الأرشيف</span>
     </button>
   </nav>
 </aside>
@@ -801,6 +883,10 @@ body::before{
   <button id="tabbtn-log" data-tab="log" role="tab">
     <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
     السجل
+  </button>
+  <button id="tabbtn-archive" data-tab="archive" role="tab">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path></svg>
+    الأرشيف
   </button>
 </nav>
 
@@ -929,14 +1015,24 @@ body::before{
      التخزين
      ========================================================= */
   var STORAGE_KEY = 'hdr_attendance_v1';
-  var DB_VERSION = 1;
+  var DB_VERSION = 2;
   /* نص الرسالة الافتراضي — نفس اللي التطبيق بيبعته من الأول */
   var DEFAULT_TPL = 'تم تسجيل {type} {name} الساعة {time} يوم {date}.';
   var storageOK = true;
   var db;
 
   function blankDB() {
-    return { version: DB_VERSION, students: [], attendance: {}, tpl: '', school: '', createdAt: Date.now() };
+    return {
+      version: DB_VERSION,
+      students: [],
+      attendance: {},
+      tpl: '',
+      school: '',
+      settings: { ttlMinutes: 120 },
+      lock: null,
+      lockState: { fails: 0, until: 0 },
+      createdAt: Date.now()
+    };
   }
 
   function loadDB() {
@@ -964,6 +1060,19 @@ body::before{
         ? parsed.attendance : {};
       out.tpl = (typeof parsed.tpl === 'string') ? parsed.tpl : '';
       out.school = (typeof parsed.school === 'string') ? parsed.school : '';
+
+      // v2 migration: settings + archive lock. Existing students/attendance stay untouched,
+      // so every record already on the device shows up in the archive after the update.
+      var st = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+      var ttl = parseInt(st.ttlMinutes, 10);
+      out.settings = { ttlMinutes: (isFinite(ttl) && ttl >= 1 && ttl <= 1440) ? ttl : 120 };
+      out.lock = (parsed.lock && typeof parsed.lock === 'object' && parsed.lock.hash && parsed.lock.salt)
+        ? { salt: String(parsed.lock.salt), hash: String(parsed.lock.hash) } : null;
+      var ls = parsed.lockState && typeof parsed.lockState === 'object' ? parsed.lockState : {};
+      out.lockState = {
+        fails: parseInt(ls.fails, 10) || 0,
+        until: parseInt(ls.until, 10) || 0
+      };
       return out;
     } catch (e) {
       try {
@@ -1163,6 +1272,17 @@ body::before{
     return db.attendance[k];
   }
 
+  /* مدة صلاحية التسجيل في العرض الحي (بالدقايق) — الافتراضي 120 */
+  function ttlMinutes() {
+    var v = parseInt((db.settings && db.settings.ttlMinutes), 10);
+    return (isFinite(v) && v >= 1) ? v : 120;
+  }
+
+  function isLive(ts) {
+    if (!ts) return false;
+    return (Date.now() - ts) < ttlMinutes() * 60000;
+  }
+
   function studentById(id) {
     for (var i = 0; i < db.students.length; i++) if (db.students[i].id === id) return db.students[i];
     return null;
@@ -1201,7 +1321,9 @@ body::before{
      أرقام الهيدر
      ========================================================= */
   function renderStats() {
-    var present = Object.keys(today()).length;
+    var present = 0;
+    var rec = today();
+    Object.keys(rec).forEach(function (id) { if (rec[id] && rec[id].ts && isLive(rec[id].ts)) present++; });
     var total = db.students.length;
     $('#statStudents').textContent = total;
     $('#statPresent').textContent = present;
@@ -1803,7 +1925,7 @@ body::before{
   }
 
   // اليوم مجمّع حسب الصف: حاضر / غائب
-  function classGroups() {
+  function classGroups(live) {
     var rec = today();
     var map = {};
     var order = [];
@@ -1821,6 +1943,7 @@ body::before{
       g.total++;
       var r = rec[s.id];
       if (r && r.ts) {
+        if (live && !isLive(r.ts)) return;   /* انتهت مدة العرض: يتخفى من الحي ويفضل في الأرشيف */
         g.present.push({ name: s.name, gender: genderOf(s), ts: r.ts, id: s.id });
       } else {
         g.absent.push({ name: s.name, id: s.id });
@@ -1833,6 +1956,7 @@ body::before{
     Object.keys(rec).forEach(function (id) {
       var r = rec[id];
       if (!r || !r.ts || known[id]) return;
+      if (live && !isLive(r.ts)) return;
       bucket('طلبة محذوفون').present.push({ name: r.name || 'طالب محذوف', gender: 'm', ts: r.ts, id: id, deleted: true });
     });
 
@@ -1845,8 +1969,8 @@ body::before{
     return groups;
   }
 
-  function logTotals() {
-    var groups = classGroups();
+  function logTotals(live) {
+    var groups = classGroups(live !== false);
     var present = 0, absent = 0, total = 0;
     groups.forEach(function (g) { present += g.present.length; absent += g.absent.length; total += g.total; });
     return { groups: groups, present: present, absent: absent, total: total };
@@ -1990,6 +2114,8 @@ body::before{
     if (name === 'log') renderLog();
     if (name === 'students') renderStudents();
     if (name === 'scan') renderManual();
+    if (name === 'archive') renderArchive();
+    if (name !== 'archive') archiveUnlocked = false;
     if (name !== 'scan') { if (scannerRunning) stopScan(); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try { history.replaceState(null, '', pageURL() + (name === 'students' ? '' : '#tab=' + name)); } catch (e) { /* ignore */ }
@@ -2187,15 +2313,406 @@ body::before{
     });
   });
 
+
+
+  /* =========================================================
+     وضع المساعد / وضع المستر
+     ========================================================= */
+  var teacherMode = false;
+  var teacherIdle = null;
+  var TEACHER_IDLE_MS = 15 * 60 * 1000;
+
+  function startTeacherIdle() {
+    stopTeacherIdle();
+    teacherIdle = setTimeout(function () {
+      teacherIdle = null;
+      if (!teacherMode) return;
+      setTeacher(false);
+      toast('رجع لوضع المساعد بعد 15 دقيقة خمول');
+    }, TEACHER_IDLE_MS);
+  }
+
+  function stopTeacherIdle() {
+    if (teacherIdle) { clearTimeout(teacherIdle); teacherIdle = null; }
+  }
+
+  function setTeacher(on) {
+    teacherMode = !!on;
+    document.body.classList.toggle('teacher-mode', teacherMode);
+    var chip = $('#modeChip');
+    if (chip) chip.textContent = teacherMode ? 'وضع المستر · خروج' : 'وضع المساعد';
+    if (teacherMode) {
+      archiveUnlocked = true;
+      startTeacherIdle();
+    } else {
+      archiveUnlocked = false;
+      stopTeacherIdle();
+    }
+    renderArchive();
+  }
+
+  document.addEventListener('click', function () { if (teacherMode) startTeacherIdle(); }, true);
+  document.addEventListener('keydown', function () { if (teacherMode) startTeacherIdle(); }, true);
+
+  /* =========================================================
+     الأرشيف المقفول برقم سري
+     ========================================================= */
+  var archiveUnlocked = false;
+  var archLockTimer = null;
+
+  function archStudent(id) {
+    for (var i = 0; i < db.students.length; i++) { if (db.students[i].id === id) return db.students[i]; }
+    return null;
+  }
+
+  function randomSalt() {
+    var b = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(b);
+    else for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+    var out = '';
+    for (var j = 0; j < b.length; j++) out += ('0' + b[j].toString(16)).slice(-2);
+    return out;
+  }
+
+  function hashPin(pin, salt) {
+    var text = salt + ':' + pin;
+    if (!(window.crypto && window.crypto.subtle && window.TextEncoder)) {
+      return Promise.reject(new Error('no-crypto'));
+    }
+    var data = new TextEncoder().encode(text);
+    return window.crypto.subtle.digest('SHA-256', data).then(function (buf) {
+      var bytes = new Uint8Array(buf), hex = '';
+      for (var i = 0; i < bytes.length; i++) hex += ('0' + bytes[i].toString(16)).slice(-2);
+      return hex;
+    });
+  }
+
+  function isoDate(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function isoClock(d) {
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function archRows() {
+    var rows = [];
+    Object.keys(db.attendance).forEach(function (day) {
+      var rec = db.attendance[day] || {};
+      Object.keys(rec).forEach(function (id) {
+        var r = rec[id];
+        if (!r || !r.ts) return;
+        var st = archStudent(id);
+        rows.push({
+          id: id,
+          day: day,
+          name: (st && st.name) || r.name || 'طالب محذوف',
+          grade: (st && st.grade) ? st.grade : 'بدون صف',
+          ts: r.ts,
+          deleted: !st
+        });
+      });
+    });
+    rows.sort(function (a, b) { return b.ts - a.ts; });
+    return rows;
+  }
+
+  function renderArchiveTable() {
+    var rows = archRows();
+    $('#archCount').textContent = rows.length;
+    if (!rows.length) {
+      $('#archList').innerHTML = '<div class="empty"><div class="big">🗄️</div><p><b>الأرشيف فاضي.</b><br>أول ما تسجل حضور، السجل بيفضل هنا حتى بعد ما يختفي من الشاشة الحية.</p></div>';
+      return;
+    }
+    $('#archList').innerHTML = rows.map(function (r) {
+      var d = new Date(r.ts);
+      return '<div class="arch-row">' +
+        '<div class="arch-who"><b>' + esc(r.name) + '</b><span>' + esc(r.grade) + (r.deleted ? ' · طالب محذوف' : '') + '</span></div>' +
+        '<div class="arch-badge">حاضر</div>' +
+        '<div class="arch-meta"><span>' + esc(fmtDate(d)) + '</span><span>' + esc(isoClock(d)) + '</span></div>' +
+        '<div class="arch-acts">' +
+          '<button class="btn btn-quiet btn-sm" type="button" data-arch-edit="1" data-day="' + esc(r.day) + '" data-id="' + esc(r.id) + '">تعديل الوقت</button>' +
+          '<button class="btn btn-danger btn-sm" type="button" data-arch-del="1" data-day="' + esc(r.day) + '" data-id="' + esc(r.id) + '">حذف</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function lockRemaining() {
+    var until = (db.lockState && db.lockState.until) || 0;
+    return Math.max(0, until - Date.now());
+  }
+
+  function updateLockUi() {
+    var btn = $('#archUnlockBtn');
+    if (!btn) return;
+    var left = lockRemaining();
+    if (left > 0) {
+      btn.disabled = true;
+      btn.textContent = 'مقفول — جرب بعد ' + Math.ceil(left / 1000) + ' ث';
+      if (!archLockTimer) {
+        archLockTimer = setInterval(function () {
+          if (lockRemaining() > 0) { updateLockUi(); return; }
+          clearInterval(archLockTimer);
+          archLockTimer = null;
+          btn.disabled = false;
+          btn.textContent = 'دخول';
+          var e = $('#archLockErr');
+          if (e) e.hidden = true;
+        }, 1000);
+      }
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'دخول';
+    }
+  }
+
+  function renderArchive() {
+    var setup = $('#archSetup');
+    if (!setup) return;
+    var has = !!(db.lock && db.lock.hash);
+    setup.hidden = has;
+    $('#archLock').hidden = !has || archiveUnlocked;
+    $('#archMain').hidden = !has || !archiveUnlocked;
+    if (!has) {
+      $('#archNewPin').value = '';
+      $('#archNewPin2').value = '';
+      $('#archSetupErr').hidden = true;
+    }
+    if (has && !archiveUnlocked) {
+      $('#archPin').value = '';
+      $('#archLockErr').hidden = true;
+      $('#archForgotBox').hidden = true;
+      updateLockUi();
+    }
+    if (has && archiveUnlocked) {
+      $('#archTtl').value = ttlMinutes();
+      $('#archChgErr').hidden = true;
+      renderArchiveTable();
+    }
+  }
+
+  function archSetPin() {
+    var err = $('#archSetupErr');
+    var p1 = ($('#archNewPin').value || '').trim();
+    var p2 = ($('#archNewPin2').value || '').trim();
+    err.hidden = true;
+    if (!/^\d{4,}$/.test(p1)) { err.textContent = 'الرقم السري لازم 4 أرقام على الأقل.'; err.hidden = false; return; }
+    if (p1 !== p2) { err.textContent = 'الرقمين مش زي بعض.'; err.hidden = false; return; }
+    var salt = randomSalt();
+    hashPin(p1, salt).then(function (h) {
+      db.lock = { salt: salt, hash: h };
+      db.lockState = { fails: 0, until: 0 };
+      save();
+      setTeacher(true);
+      toast('الرقم السري اتحفظ — انت في وضع المستر');
+    }).catch(function () {
+      err.textContent = 'المتصفح مش بيدعم تشفير الرقم على الصفحة دي. افتح التطبيق من اللينك العادي (https).';
+      err.hidden = false;
+    });
+  }
+
+  function archUnlock() {
+    var err = $('#archLockErr');
+    err.hidden = true;
+    if (lockRemaining() > 0) { updateLockUi(); return; }
+    var pin = ($('#archPin').value || '').trim();
+    if (!/^\d{4,}$/.test(pin)) { err.textContent = 'الرقم السري لازم 4 أرقام على الأقل.'; err.hidden = false; return; }
+    hashPin(pin, db.lock.salt).then(function (h) {
+      if (h === db.lock.hash) {
+        db.lockState = { fails: 0, until: 0 };
+        save();
+        $('#archPin').value = '';
+        setTeacher(true);
+        toast('أهلاً — وضع المستر');
+        return;
+      }
+      var ls = db.lockState || { fails: 0, until: 0 };
+      ls.fails = (ls.fails || 0) + 1;
+      if (ls.fails >= 5) {
+        ls.fails = 0;
+        ls.until = Date.now() + 30000;
+        err.textContent = '5 محاولات غلط — القفل 30 ثانية.';
+      } else {
+        err.textContent = 'الرقم غلط. باقي ' + (5 - ls.fails) + ' محاولة.';
+      }
+      db.lockState = ls;
+      save();
+      err.hidden = false;
+      $('#archPin').value = '';
+      updateLockUi();
+    }).catch(function () {
+      err.textContent = 'المتصفح مش بيدعم تشفير الرقم على الصفحة دي. افتح التطبيق من اللينك العادي (https).';
+      err.hidden = false;
+    });
+  }
+
+  function archChangePin() {
+    var err = $('#archChgErr');
+    var oldPin = ($('#archOldPin').value || '').trim();
+    var newPin = ($('#archChgPin').value || '').trim();
+    err.hidden = true;
+    if (!/^\d{4,}$/.test(newPin)) { err.textContent = 'الرقم الجديد لازم 4 أرقام على الأقل.'; err.hidden = false; return; }
+    hashPin(oldPin, db.lock.salt).then(function (h) {
+      if (h !== db.lock.hash) {
+        err.textContent = 'الرقم الحالي غلط.';
+        err.hidden = false;
+        return;
+      }
+      var salt = randomSalt();
+      return hashPin(newPin, salt).then(function (h2) {
+        db.lock = { salt: salt, hash: h2 };
+        save();
+        $('#archOldPin').value = '';
+        $('#archChgPin').value = '';
+        toast('الرقم السري اتغير');
+      });
+    }).catch(function () {
+      err.textContent = 'مش قادر أحسب الرقم على المتصفح ده.';
+      err.hidden = false;
+    });
+  }
+
+  function archSaveTtl() {
+    var v = parseInt($('#archTtl').value, 10);
+    if (!isFinite(v) || v < 1 || v > 1440) { toast('اكتب مدة من 1 لـ 1440 دقيقة'); return; }
+    db.settings.ttlMinutes = v;
+    save();
+    renderStats();
+    if (currentTab === 'log') renderLog();
+    renderDash();
+    toast('المدة اتظبطت على ' + v + ' دقيقة');
+  }
+
+  function archReset() {
+    var ok = window.confirm('هيتم مسح كل سجلات الحضور من على الجهاز نهائي، وترجع تحدد رقم سري جديد.\nبيانات الطلبة مش بتتمسح.\n\nتكمل؟');
+    if (!ok) return;
+    db.attendance = {};
+    db.lock = null;
+    db.lockState = { fails: 0, until: 0 };
+    archiveUnlocked = false;
+    save();
+    renderArchive();
+    renderStats();
+    if (currentTab === 'log') renderLog();
+    renderDash();
+    toast('الأرشيف اتمسح والقفل اتعاد');
+  }
+
+  function csvCell(v) {
+    var t = String(v == null ? '' : v);
+    if (/[",\n\r]/.test(t)) t = '"' + t.replace(/"/g, '""') + '"';
+    return t;
+  }
+
+  function archCsv() {
+    var rows = archRows();
+    if (!rows.length) { toast('الأرشيف فاضي'); return; }
+    var lines = ['الاسم,الصف,التاريخ,وقت التسجيل,الحالة'];
+    rows.forEach(function (r) {
+      var d = new Date(r.ts);
+      lines.push([csvCell(r.name), csvCell(r.grade), csvCell(isoDate(d)), csvCell(isoClock(d)), csvCell('حاضر')].join(','));
+    });
+    var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'edutrack-archive-' + isoDate(new Date()) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    toast('اتنزل ملف CSV');
+  }
+
+  function archPrint() {
+    var rows = archRows();
+    if (!rows.length) { toast('الأرشيف فاضي'); return; }
+    var head = '<div class="print-head"><h1>أرشيف الحضور</h1><p>' + esc(fmtDate(new Date())) + ' — ' + rows.length + ' تسجيل</p></div>';
+    var body = '<table class="arch-print-table"><thead><tr><th>الاسم</th><th>الصف</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        var d = new Date(r.ts);
+        return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.grade) + '</td><td>' + esc(isoDate(d)) + '</td><td>' + esc(isoClock(d)) + '</td><td>حاضر</td></tr>';
+      }).join('') + '</tbody></table>';
+    $('#printRoot').innerHTML = head + body;
+    setTimeout(function () { window.print(); }, 250);
+  }
+
+  (function wireArchive() {
+    var setBtn = $('#archSetPinBtn');
+    if (!setBtn) return;
+    setBtn.addEventListener('click', archSetPin);
+    $('#archUnlockBtn').addEventListener('click', archUnlock);
+    $('#archPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') archUnlock(); });
+    $('#archForgotBtn').addEventListener('click', function () {
+      var b = $('#archForgotBox');
+      b.hidden = !b.hidden;
+    });
+    $('#archResetBtn').addEventListener('click', archReset);
+    $('#archCsvBtn').addEventListener('click', archCsv);
+    $('#archPrintBtn').addEventListener('click', archPrint);
+    $('#archLockNowBtn').addEventListener('click', function () {
+      setTeacher(false);
+      toast('خرجت من وضع المستر');
+    });
+    $('#archList').addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-arch-del],[data-arch-edit]') : null;
+      if (!btn) return;
+      var day = btn.getAttribute('data-day');
+      var id = btn.getAttribute('data-id');
+      var rec = (db.attendance[day] || {})[id];
+      if (!rec) return;
+      if (btn.hasAttribute('data-arch-del')) {
+        if (!window.confirm('تحذف تسجيل «' + (rec.name || '') + '» نهائي من الأرشيف؟')) return;
+        delete db.attendance[day][id];
+        save();
+        renderArchiveTable();
+        renderStats();
+        if (currentTab === 'log') renderLog();
+        renderDash();
+        toast('التسجيل اتحذف');
+        return;
+      }
+      var cur = isoClock(new Date(rec.ts));
+      var val = window.prompt('وقت التسجيل (HH:MM)', cur);
+      if (!val) return;
+      var m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(val.trim());
+      if (!m) { toast('الوقت مش مظبوط، اكتبه زي 09:30'); return; }
+      var d0 = new Date(rec.ts);
+      d0.setHours(parseInt(m[1], 10), parseInt(m[2], 10), 0, 0);
+      rec.ts = d0.getTime();
+      save();
+      renderArchiveTable();
+      renderStats();
+      if (currentTab === 'log') renderLog();
+      renderDash();
+      toast('الوقت اتعدل');
+    });
+
+    var chip = $('#modeChip');
+    if (chip) chip.addEventListener('click', function () {
+      if (teacherMode) { setTeacher(false); toast('خرجت من وضع المستر'); }
+      else setTab('archive');
+    });
+    $('#archTtlSave').addEventListener('click', archSaveTtl);
+    $('#archChgBtn').addEventListener('click', archChangePin);
+  })();
+
   function renderAll() {
     renderStats();
     if (currentTab === 'students') renderStudents();
     if (currentTab === 'log') renderLog();
     if (currentTab === 'scan') renderManual();
+    if (currentTab === 'archive') renderArchive();
     renderDash();
   }
 
   function boot() {
+    setInterval(function () {
+      renderStats();
+      if (currentTab === 'log') renderLog();
+    }, 30000);
+
     qrLibReady = qrLibOK();
     if (!qrLibReady) {
       var box = document.createElement('div');
@@ -2221,6 +2738,10 @@ body::before{
 
     if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) showDash();
     else document.body.classList.add('tabs-view');
+
+    /* أول تشغيل (مفيش رقم سري): التطبيق مفتوح للمستر عشان يظبط كل حاجة.
+       بعد ما يتحدد رقم سري، الافتراضي وضع المساعد. */
+    setTeacher(!db.lock);
   }
 
   if (document.readyState === 'loading') {
