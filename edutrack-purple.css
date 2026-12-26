@@ -532,3 +532,93 @@ input, select, textarea {
     box-shadow: 0 8px 22px rgba(168,85,247,.30) !important;
   }
 }
+
+/* =========================================================
+   Archive (locked history)
+   ========================================================= */
+.tabbar { grid-template-columns: repeat(4, 1fr) !important; }
+
+.arch-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.arch-toolbar .btn { flex: 1 1 auto; }
+
+.arch-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,.10);
+}
+.arch-row:last-child { border-bottom: 0; }
+.arch-who { flex: 1; min-width: 0; }
+.arch-who b { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arch-who span { font-size: 12.5px; color: var(--muted); }
+.arch-meta { grid-column: 1 / -1; display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.arch-badge { justify-self: end;
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  background: rgba(74,222,128,.16);
+  border: 1px solid rgba(74,222,128,.42);
+  color: #4ade80;
+  white-space: nowrap;
+}
+
+.arch-lock-head { text-align: center; margin-bottom: 16px; }
+.arch-lock-ico {
+  width: 64px; height: 64px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  background: rgba(168,85,247,.22);
+  border: 1px solid rgba(255,255,255,.22);
+  color: #e9d5ff;
+  margin-bottom: 10px;
+  box-shadow: 0 10px 26px rgba(168,85,247,.30);
+}
+.arch-lock-ico svg { width: 28px; height: 28px; }
+.arch-lock-head h2 { font-size: 20px; margin: 0 0 6px; }
+.arch-lock-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+.arch-sep { height: 1px; background: rgba(255,255,255,.12); margin: 18px 0; }
+
+.arch-print-table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+.arch-print-table th, .arch-print-table td { border: 1px solid #999; padding: 4px 6px; text-align: right; }
+.arch-print-table th { background: #eee; }
+
+@media (min-width: 900px) {
+  .arch-row { display: grid; grid-template-columns: 1fr 190px 90px; align-items: center; }
+  .arch-meta { flex-direction: row; gap: 12px; align-items: center; justify-content: flex-start; }
+  .arch-badge { justify-self: end; justify-self: end; }
+}
+
+@media print {
+  .arch-print-table th { background: #eee !important; }
+  .arch-print-table th, .arch-print-table td { border: 1px solid #666 !important; color: #000 !important; }
+}
+
+/* assistant / teacher modes */
+body:not(.teacher-mode) .teacher-only { display: none !important; }
+body:not(.teacher-mode) .student-card .actions { display: none !important; }
+
+.mode-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0 0 10px; padding: 7px 14px !important;
+  font-size: 12.5px; font-weight: 700;
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.14) !important;
+  border: 1px solid rgba(255,255,255,.28) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+body.teacher-mode .mode-chip {
+  background: rgba(168,85,247,.34) !important;
+  border-color: rgba(255,255,255,.34) !important;
+}
+
+.arch-acts { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 2px; }
+.arch-acts .btn { padding: 6px 12px !important; font-size: 12px; min-height: 0; }
+
+@media (min-width: 900px) {
+  .arch-row { grid-template-columns: 1fr 170px 76px 190px; gap: 10px; }
+  .arch-meta { grid-column: auto; }
+  .arch-acts { grid-column: auto; margin-top: 0; justify-content: flex-end; }
+  .arch-badge { justify-self: center; }
+}
