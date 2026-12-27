@@ -236,6 +236,10 @@ main{padding:16px 14px 8px; max-width:640px; margin:0 auto}
   background:var(--warn-soft); color:#7c4a06; border:1px solid #f3ddb8; margin-bottom:12px;
 }
 .alert.danger{background:var(--danger-soft); color:#8c1c1c; border-color:#f6c9c9}
+.code-inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all}
+#unknownCard{margin-bottom:12px}
+#unknownAsstHint{display:none}
+body:not(.teacher-mode) #unknownAsstHint{display:block}
 .manual-list .student{align-items:center}
 /* ---------- log ---------- */
 .log-row{
@@ -527,7 +531,7 @@ body::before{
   .qr-card .ptoken{font-size:6pt; color:#aaa; direction:ltr; letter-spacing:.4px; line-height:1.2; margin-top:.5mm}
 }
 </style>
-<link rel="stylesheet" href="edutrack-purple.css?v=5">
+<link rel="stylesheet" href="edutrack-purple.css?v=6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -636,6 +640,7 @@ body::before{
         <h2 id="formTitle">إضافة طالب</h2>
         <button class="btn btn-sm btn-quiet" id="cancelEdit" hidden>إلغاء التعديل</button>
       </div>
+      <div class="alert" id="cardNote" hidden></div>
       <form id="studentForm" novalidate autocomplete="off">
         <div class="field">
           <label for="fName">الاسم</label>
@@ -701,6 +706,15 @@ body::before{
       </div>
 
       <div id="camAlert" class="alert" hidden></div>
+
+      <div id="unknownCard" hidden>
+        <div class="alert danger" id="unknownMsg">
+          <b>الكارت ده مش مسجل.</b><br>
+          الكود <b id="unknownCode" dir="ltr" class="code-inline"></b> مش متسجل عند أي طالب في التطبيق.
+        </div>
+        <button class="btn btn-danger teacher-only" id="unknownRegisterBtn" type="button">تسجيل الكارت ده؟</button>
+        <p class="section-hint" id="unknownAsstHint" style="text-align:center">تسجيل كارت جديد محتاج وضع المستر.</p>
+      </div>
 
       <div id="readerWrap">
         <div id="reader"></div>
@@ -1494,9 +1508,18 @@ body::before{
       return;
     }
 
+    var token = pendingCardToken || newToken();
+    if (pendingCardToken && studentByToken(pendingCardToken)) {
+      toast('الكارت ده متسجل بالفعل');
+      clearCardNote();
+      cancelEdit();
+      renderAll();
+      return;
+    }
+
     var student = {
       id: newId(),
-      token: newToken(),
+      token: token,
       name: name,
       grade: grade,
       phone: normalizePhone(phone),
@@ -1505,6 +1528,7 @@ body::before{
     };
     db.students.push(student);
     save();
+    clearCardNote();
     $('#studentForm').reset();
     setSeg('fGender', 'm');
     $('#fName').focus();
@@ -1520,6 +1544,7 @@ body::before{
   function startEdit(id) {
     var s = studentById(id);
     if (!s) return;
+    clearCardNote();
     editingId = id;
     $('#formTitle').textContent = 'تعديل بيانات الطالب';
     $('#submitLabel').textContent = 'حفظ التعديلات';
@@ -1540,6 +1565,7 @@ body::before{
     $('#studentForm').reset();
     setSeg('fGender', 'm');
     showErr('errName', false); showErr('errPhone', false);
+    clearCardNote();
   }
   $('#cancelEdit').addEventListener('click', function () { cancelEdit(); });
 
@@ -1692,6 +1718,57 @@ body::before{
      ========================================================= */
   var lastScan = { token: '', at: 0 };
 
+  /* ---------- كارت QR مش مسجل عند أي طالب ---------- */
+  var unknownToken = '';        // الكود اللي اتقرأ وملوش طالب
+  var pendingCardToken = '';    // الكود اللي فورم الإضافة بيتسجل بيه
+
+  function setCardNote(token) {
+    var note = $('#cardNote');
+    if (!note) return;
+    note.innerHTML = 'الكارت الممسوح: <b dir="ltr" class="code-inline">' + esc(token) + '</b>';
+    note.hidden = false;
+  }
+
+  function clearCardNote() {
+    pendingCardToken = '';
+    var note = $('#cardNote');
+    if (!note) return;
+    note.hidden = true;
+    note.textContent = '';
+  }
+
+  function showUnknownCard(token) {
+    unknownToken = token;
+    $('#unknownCode').textContent = token;
+    $('#unknownCard').hidden = false;
+    pauseScan();
+    try { $('#unknownCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* ignore */ }
+  }
+
+  function hideUnknownCard() {
+    $('#unknownCard').hidden = true;
+  }
+
+  // يفتح فورم الإضافة والكود الممسوح متسجل فيه بدل ما نولّد كود جديد
+  function openAddWithCard(token) {
+    if (!teacherMode) { toast('تسجيل كارت جديد محتاج وضع المستر'); return; }
+    if (!token) return;
+    hideUnknownCard();
+    cancelEdit();
+    pendingCardToken = token;
+    setCardNote(token);
+    setTab('students');
+    setTimeout(function () {
+      var card = $('#addCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('#fName').focus();
+    }, 250);
+  }
+
+  $('#unknownRegisterBtn').addEventListener('click', function () {
+    openAddWithCard(unknownToken);
+  });
+
   function setCamState(state, text) {
     var st = $('#camStatus');
     st.classList.toggle('on', state === 'on');
@@ -1715,6 +1792,7 @@ body::before{
   }
 
   function startScan() {
+    hideUnknownCard();
     var box = $('#camAlert');
     box.hidden = true;
 
@@ -1834,9 +1912,10 @@ body::before{
     }
     var student = studentByToken(token);
     if (!student) {
-      toast('كود غير معروف — الطالب مش موجود في القائمة');
+      showUnknownCard(token);
       return;
     }
+    hideUnknownCard();
     var rec = markPresent(student);
     pauseScan();
     openConfirm(student, rec.ts, rec.already, { fromScan: true });
@@ -2116,7 +2195,7 @@ body::before{
     if (name === 'scan') renderManual();
     if (name === 'archive') renderArchive();
     if (name !== 'archive') archiveUnlocked = false;
-    if (name !== 'scan') { if (scannerRunning) stopScan(); }
+    if (name !== 'scan') { hideUnknownCard(); if (scannerRunning) stopScan(); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try { history.replaceState(null, '', pageURL() + (name === 'students' ? '' : '#tab=' + name)); } catch (e) { /* ignore */ }
   }
@@ -2766,7 +2845,8 @@ body::before{
     markPresent: markPresent,
     handleHash: handleHash,
     printCards: printCards,
-    tokenFromText: tokenFromText
+    tokenFromText: tokenFromText,
+    scan: onScanSuccess
   };
 })();
 </script>

@@ -1,6 +1,6 @@
 /* EduTrack service worker — app shell cache so the app opens with no internet.
    Bump CACHE_VERSION when deploying changes so a fresh cache replaces the old one. */
-var CACHE_VERSION = 'edutrack-v5';
+var CACHE_VERSION = 'edutrack-v6';
 var SHELL = [
   './',
   './index.html',
