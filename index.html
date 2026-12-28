@@ -1337,7 +1337,7 @@ body::before{
   function renderStats() {
     var present = 0;
     var rec = today();
-    Object.keys(rec).forEach(function (id) { if (rec[id] && rec[id].ts && isLive(rec[id].ts)) present++; });
+    Object.keys(rec).forEach(function (id) { if (rec[id] && rec[id].ts) present++; });
     var total = db.students.length;
     $('#statStudents').textContent = total;
     $('#statPresent').textContent = present;
@@ -2022,8 +2022,9 @@ body::before{
       g.total++;
       var r = rec[s.id];
       if (r && r.ts) {
-        if (live && !isLive(r.ts)) return;   /* انتهت مدة العرض: يتخفى من الحي ويفضل في الأرشيف */
-        g.present.push({ name: s.name, gender: genderOf(s), ts: r.ts, id: s.id });
+        /* انتهت مدة العرض؟ يفضل حاضر في الحساب، وبيتخفى من صفوف الشاشة الحية بس */
+        var aged = !!(live && !isLive(r.ts));
+        g.present.push({ name: s.name, gender: genderOf(s), ts: r.ts, id: s.id, aged: aged });
       } else {
         g.absent.push({ name: s.name, id: s.id });
       }
@@ -2035,8 +2036,8 @@ body::before{
     Object.keys(rec).forEach(function (id) {
       var r = rec[id];
       if (!r || !r.ts || known[id]) return;
-      if (live && !isLive(r.ts)) return;
-      bucket('طلبة محذوفون').present.push({ name: r.name || 'طالب محذوف', gender: 'm', ts: r.ts, id: id, deleted: true });
+      var agedDel = !!(live && !isLive(r.ts));
+      bucket('طلبة محذوفون').present.push({ name: r.name || 'طالب محذوف', gender: 'm', ts: r.ts, id: id, deleted: true, aged: agedDel });
     });
 
     var groups = order.map(function (k) { return map[k]; });
@@ -2089,6 +2090,7 @@ body::before{
         '</div>';
 
       g.present.forEach(function (r, i) {
+        if (r.aged) return;   /* الشاشة الحية بس: الصف القديم يختفي، لكن العدّ فوق بيعدّه */
         html += '<div class="log-row">' +
           '<div class="idx">' + (i + 1) + '</div>' +
           '<div class="who"><b>' + esc(r.name) + '</b><span>' +
